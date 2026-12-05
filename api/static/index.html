@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>yt-rag — search your lectures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1E2B22;
+    --bg-panel: #24352A;
+    --bg-panel-hover: #2B3E32;
+    --text: #F3EFE3;
+    --text-muted: #A9B6A6;
+    --accent: #D9A441;
+    --accent-soft: rgba(217, 164, 65, 0.16);
+    --border: #3A4A3E;
+    --serif: 'Source Serif 4', Georgia, serif;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--serif);
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 28px 32px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .wordmark {
+    font-family: var(--mono);
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+    margin: 0 0 6px;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 26px;
+    margin: 0;
+    max-width: 46ch;
+    line-height: 1.3;
+  }
+
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 0;
+    min-height: 0;
+  }
+
+  .panel-left {
+    padding: 28px 40px 60px;
+    overflow-y: auto;
+  }
+
+  .panel-right {
+    border-left: 1px solid var(--border);
+    padding: 28px 32px;
+  }
+
+  .video-sticky {
+    position: sticky;
+    top: 28px;
+  }
+
+  .search-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  #query {
+    flex: 1;
+    font-family: var(--sans);
+    font-size: 15px;
+    padding: 12px 14px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+  }
+
+  #query:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  #query::placeholder { color: var(--text-muted); }
+
+  button {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 12px 20px;
+    background: var(--accent);
+    color: #1E2B22;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  button:hover { background: #E5B563; }
+  button:disabled { opacity: 0.5; cursor: default; }
+
+  .status {
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    min-height: 20px;
+  }
+
+  .answer {
+    font-size: 18px;
+    line-height: 1.65;
+    margin: 0 0 32px;
+    white-space: pre-wrap;
+    max-width: 68ch;
+  }
+
+  .answer.refused {
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  .sources-label {
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 0 0 12px;
+  }
+
+  .source {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    font-family: var(--sans);
+    color: var(--text);
+  }
+
+  .source:hover { background: var(--bg-panel-hover); }
+
+  .source.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .source .ts {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .source .title {
+    font-size: 14px;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .video-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #000;
+  }
+
+  .video-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .video-placeholder {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-family: var(--sans);
+    font-size: 14px;
+    text-align: center;
+    padding: 20px;
+  }
+
+  .video-title {
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: 14px;
+  }
+
+  @media (max-width: 800px) {
+    main { grid-template-columns: 1fr; }
+    .panel-right {
+      border-left: none;
+      border-top: 1px solid var(--border);
+      order: -1;
+    }
+    .video-sticky { position: static; }
+    .panel-left, .panel-right { max-width: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="wordmark">yt-rag</p>
+  <h1>Ask a question about your lectures. Get an answer, and the moment it happens.</h1>
+</header>
+
+<main>
+  <div class="panel-left">
+    <div class="search-row">
+      <input id="query" type="text" placeholder="e.g. why do interviewers ask about DP?" autofocus>
+      <button id="ask-btn">Ask</button>
+    </div>
+
+    <p class="status" id="status"></p>
+    <div id="answer-block"></div>
+  </div>
+
+  <div class="panel-right">
+    <div class="video-sticky">
+      <div id="video-area">
+        <div class="video-placeholder">Ask a question — the moment it's answered will play here.</div>
+      </div>
+      <p class="video-title" id="video-title"></p>
+    </div>
+  </div>
+</main>
+
+<script>
+  const queryInput = document.getElementById('query');
+  const askBtn = document.getElementById('ask-btn');
+  const statusEl = document.getElementById('status');
+  const answerBlock = document.getElementById('answer-block');
+  const videoArea = document.getElementById('video-area');
+  const videoTitleEl = document.getElementById('video-title');
+
+  function formatTimestamp(seconds) {
+    const s = Math.floor(seconds);
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${m}:${rem.toString().padStart(2, '0')}`;
+  }
+
+  function playCitation(citation, sourceEls, clickedEl) {
+    sourceEls.forEach(el => el.classList.remove('active'));
+    clickedEl.classList.add('active');
+
+    const start = Math.floor(citation.start);
+    videoArea.innerHTML = `
+      <div class="video-frame">
+        <iframe
+          src="https://www.youtube.com/embed/${citation.video_id}?start=${start}&autoplay=1"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>`;
+    videoTitleEl.textContent = `${citation.video_title} — ${formatTimestamp(citation.start)}`;
+  }
+
+  async function ask() {
+    const query = queryInput.value.trim();
+    if (!query) return;
+
+    askBtn.disabled = true;
+    statusEl.textContent = 'Searching your lectures…';
+    answerBlock.innerHTML = '';
+
+    try {
+      const res = await fetch('/api/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query }),
+      });
+
+      if (!res.ok) {
+        throw new Error(`Server returned ${res.status}`);
+      }
+
+      const data = await res.json();
+      statusEl.textContent = '';
+
+      if (!data.grounded) {
+        answerBlock.innerHTML = `<p class="answer refused">${data.answer}</p>`;
+        videoArea.innerHTML = `<div class="video-placeholder">No matching moment found — try a different question.</div>`;
+        videoTitleEl.textContent = '';
+        return;
+      }
+
+      const sourcesHtml = data.citations.map((c, i) => `
+        <div class="source" data-index="${i}">
+          <span class="ts">${formatTimestamp(c.start)}</span>
+          <span class="title">${c.video_title}</span>
+        </div>
+      `).join('');
+
+      answerBlock.innerHTML = `
+        <p class="answer">${data.answer}</p>
+        <p class="sources-label">Sources</p>
+        ${sourcesHtml}
+      `;
+
+      const sourceEls = Array.from(answerBlock.querySelectorAll('.source'));
+      sourceEls.forEach((el, i) => {
+        el.addEventListener('click', () => playCitation(data.citations[i], sourceEls, el));
+      });
+
+      if (sourceEls.length > 0) {
+        playCitation(data.citations[0], sourceEls, sourceEls[0]);
+      }
+    } catch (err) {
+      statusEl.textContent = '';
+      answerBlock.innerHTML = `<p class="answer refused">Something went wrong: ${err.message}. Is the backend running?</p>`;
+      videoArea.innerHTML = `<div class="video-placeholder">Ask a question — the moment it's answered will play here.</div>`;
+      videoTitleEl.textContent = '';
+    } finally {
+      askBtn.disabled = false;
+    }
+  }
+
+  askBtn.addEventListener('click', ask);
+  queryInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') ask();
+  });
+</script>
+
+</body>
+</html>

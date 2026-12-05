@@ -1,0 +1,10 @@
+venv/
+.env
+__pycache__/
+*.pyc
+ 
+# Runtime data (only relevant if YTRAG_DATA_DIR points inside this repo,
+# as yours currently does — harmless to keep even if it doesn't)
+audio/
+transcripts/
+qdrant/

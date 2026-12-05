@@ -1,0 +1,18 @@
+Transcribe the new video in Colab
+Open the same phase0_colab_transcribe.ipynb notebook, change VIDEO_URL in Cell 3 to the new video, and run through. You can skip the language-test cells (7-8) this time and just set CHOSEN_LANG to whatever you already confirmed works for this course ("en"), unless it's a very different speaker/style worth re-checking.
+
+
+
+Save the downloaded JSON into your transcripts folder
+The notebook's last cell downloads <new_video_id>.json to your computer. Move it into the same transcripts folder your first video's JSON is already sitting in (D:\projects\yt-rag\transcripts\, based on your project layout) — don't rename it, the filename (video_id.json) is how chunk.py finds it.
+C:\Users\rohan\.ytrag\transcripts
+
+
+Index the new video
+From the yt-rag project root, run: python -m ytrag.index <new_video_id> "a test question about this new video". This chunks the new transcript, embeds it, and upserts it into the SAME Qdrant collection your first video is in — chunk_id already includes the video_id prefix, so there's no collision between videos. The printed "points total" count should now be higher than before (16 + however many chunks the new video produced).
+python -m ytrag.index <new_video_id> "a test question about this new video"
+
+
+Restart the search server
+Run uvicorn api.main:app --reload again and reopen http://127.0.0.1:8000. No frontend or backend code changes are needed — search now draws from both videos automatically, since they live in the same collection. Ask a question and confirm the right video's timestamp and title show up in the sources list.
+uvicorn api.main:app --reload   
