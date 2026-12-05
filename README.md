@@ -61,3 +61,7 @@ to generate answers.
 - **Import errors on startup** — make sure your virtual environment is
   activated (you should see `(venv)` at the start of your terminal prompt)
   before running `pip install` or `uvicorn`.
+
+
+
+<img width="1920" height="898" alt="image" src="https://github.com/user-attachments/assets/88ca41b2-4a53-4b43-b416-2d8596128949" />
