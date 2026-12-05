@@ -1,3 +1,5 @@
+<img width="1920" height="898" alt="image" src="https://github.com/user-attachments/assets/88ca41b2-4a53-4b43-b416-2d8596128949" />
+
 # yt-rag
 
 Ask a question about the lecture playlist and get an answer, with a link to
@@ -64,4 +66,4 @@ to generate answers.
 
 
 
-<img width="1920" height="898" alt="image" src="https://github.com/user-attachments/assets/88ca41b2-4a53-4b43-b416-2d8596128949" />
+
